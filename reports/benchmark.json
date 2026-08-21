@@ -1,0 +1,100 @@
+{
+  "context": {
+    "video": "/sessions/brave-sleepy-franklin/mnt/Desktop/projects/autonomous-vision-platform/datasets/sample/sample_drive.mp4",
+    "source": {
+      "kind": "video",
+      "path": "/sessions/brave-sleepy-franklin/mnt/Desktop/projects/autonomous-vision-platform/datasets/sample/sample_drive.mp4",
+      "width": 640,
+      "height": 384,
+      "fps": 25.0,
+      "frame_count": 300,
+      "duration_seconds": 12.0
+    },
+    "mode": "classical",
+    "device": "cpu",
+    "input_size": [
+      640,
+      384
+    ],
+    "frame_skip": 0,
+    "warmup_frames": 20,
+    "measured_frames": 120,
+    "python": "3.10.12",
+    "platform": "Linux-6.8.0-124-generic-aarch64-with-glibc2.35",
+    "processor": "aarch64",
+    "generated_at": "2026-08-16T12:22:17.027184+00:00"
+  },
+  "throughput": {
+    "fps": 56.5,
+    "wall_seconds": 2.124,
+    "realtime_factor": 2.26
+  },
+  "latency_ms": {
+    "detection": {
+      "mean": 13.258,
+      "p50": 13.057,
+      "p95": 14.369,
+      "p99": 15.265,
+      "max": 18.865
+    },
+    "lanes": {
+      "mean": 3.722,
+      "p50": 3.627,
+      "p95": 4.209,
+      "p99": 4.639,
+      "max": 6.516
+    },
+    "signs": {
+      "mean": 0.078,
+      "p50": 0.077,
+      "p95": 0.107,
+      "p99": 0.121,
+      "max": 0.148
+    },
+    "depth": {
+      "mean": 0.058,
+      "p50": 0.052,
+      "p95": 0.1,
+      "p99": 0.11,
+      "max": 0.111
+    },
+    "tracking": {
+      "mean": 0.412,
+      "p50": 0.383,
+      "p95": 0.613,
+      "p99": 0.66,
+      "max": 0.667
+    },
+    "risk": {
+      "mean": 0.059,
+      "p50": 0.059,
+      "p95": 0.118,
+      "p99": 0.128,
+      "max": 0.148
+    },
+    "total": {
+      "mean": 17.596,
+      "p50": 17.542,
+      "p95": 18.963,
+      "p99": 22.106,
+      "max": 23.503
+    }
+  },
+  "detections": {
+    "total": 535,
+    "per_frame": 4.46
+  },
+  "memory": {
+    "peak_rss_mb": 118.56640625
+  },
+  "pipeline_stats": {
+    "frames_processed": 140,
+    "frames_skipped": 0,
+    "stage_errors": 0,
+    "fps": 55.41,
+    "latency_ms_p50": 17.38,
+    "latency_ms_p95": 18.96,
+    "active_tracks": 16
+  },
+  "disclaimer": "Research / Simulation Only - Not for Real-World Driving"
+}

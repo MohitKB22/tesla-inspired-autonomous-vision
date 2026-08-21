@@ -1,0 +1,90 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autonomous-vision-platform"
+version = "1.0.0"
+description = "Research/simulation autonomous vision perception platform (not for real-world driving)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+# Core runtime: intentionally light so a clean machine works immediately.
+dependencies = [
+    "numpy>=1.24,<3.0",
+    "opencv-python-headless>=4.8,<5.0",
+    "fastapi>=0.110,<1.0",
+    "uvicorn[standard]>=0.27,<1.0",
+    "pydantic>=2.5,<3.0",
+    "pydantic-settings>=2.1,<3.0",
+    "python-multipart>=0.0.9,<1.0",
+    "websockets>=12.0,<16.0",
+    "PyYAML>=6.0,<7.0",
+]
+
+[project.optional-dependencies]
+# Neural backends. Optional on purpose: the platform runs without them.
+ml = [
+    "torch>=2.1,<3.0",
+    "torchvision>=0.16,<1.0",
+    "ultralytics>=8.1,<9.0",
+    "onnxruntime>=1.16,<2.0",
+]
+dev = [
+    "pytest>=7.4,<9.0",
+    "pytest-asyncio>=0.23,<1.0",
+    "pytest-cov>=4.1,<7.0",
+    "httpx>=0.26,<1.0",
+    "ruff>=0.3,<1.0",
+    "mypy>=1.8,<2.0",
+    "types-PyYAML>=6.0,<7.0",
+]
+e2e = ["playwright>=1.41,<2.0"]
+
+[tool.setuptools]
+packages = [
+    "ml", "ml.detection", "ml.lanes", "ml.traffic_signs", "ml.depth",
+    "ml.tracking", "ml.risk",
+    "inference", "evaluation", "datasets", "datasets.adapters",
+]
+
+[tool.setuptools.package-data]
+"datasets" = ["configs/*.yaml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+exclude = [".venv", "node_modules", "build", "dist", "datasets/sample"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM", "RUF"]
+ignore = ["B008", "SIM108", "RUF012", "B904"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+follow_imports = "silent"
+disallow_untyped_defs = false
+no_implicit_optional = true
+exclude = ["node_modules", "build", "dist", "tests/e2e"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-q --strict-markers"
+asyncio_mode = "auto"
+markers = [
+    "slow: long-running tests",
+    "e2e: requires a running stack and Playwright browsers",
+    "requires_ml: requires optional torch/ultralytics extras",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["ml", "inference", "evaluation", "datasets"]
+omit = ["*/__init__.py"]

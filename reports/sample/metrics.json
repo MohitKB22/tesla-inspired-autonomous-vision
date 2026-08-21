@@ -1,0 +1,45 @@
+{
+  "disclaimer": "Research / Simulation Only - Not for Real-World Driving",
+  "context": {
+    "dataset": "sample",
+    "split": "val",
+    "mode": "classical",
+    "device": "cpu",
+    "samples": 15,
+    "backends": {
+      "detection": "classical",
+      "lanes": "classical",
+      "traffic_signs": "classical",
+      "depth": "geometric",
+      "tracking": "bytetrack",
+      "risk": "heuristic"
+    },
+    "calibrated": false,
+    "notes": [
+      "Classical backends were used. Scores are not comparable to published benchmarks, which use trained detectors.",
+      "No camera calibration configured, so depth metrics (if any) are scale-aligned relative comparisons."
+    ],
+    "python": "3.10.12",
+    "platform": "Linux-6.8.0-124-generic-aarch64-with-glibc2.35",
+    "generated_at": "2026-08-16T12:22:52.823527+00:00"
+  },
+  "metrics": {
+    "detection": null,
+    "lanes": null,
+    "tracking": null,
+    "depth": null,
+    "performance": {
+      "samples": 15,
+      "wall_seconds": 0.32,
+      "fps": 47.24,
+      "mean_latency_ms": 19.94,
+      "p95_latency_ms": 17.26
+    }
+  },
+  "unsupported": {
+    "detection": "sample provides no 2D detection labels",
+    "lanes": "sample provides no lane annotations",
+    "tracking": "sample provides no track identities",
+    "depth": "sample provides no depth ground truth"
+  }
+}
