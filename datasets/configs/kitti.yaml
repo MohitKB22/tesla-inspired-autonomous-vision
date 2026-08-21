@@ -1,0 +1,48 @@
+# KITTI 2D Object Detection
+#
+# This repository does NOT redistribute KITTI. Download it yourself and point
+# `root` at your copy.
+#
+# License: CC BY-NC-SA 3.0 - NON-COMMERCIAL USE ONLY.
+# You must accept the terms on the KITTI website before downloading.
+
+name: kitti
+adapter: kitti
+license: "CC BY-NC-SA 3.0 (non-commercial)"
+url: "https://www.cvlibs.net/datasets/kitti/eval_object.php?obj_benchmark=2d"
+
+# ${AVP_DATASET_ROOT} expands from the environment (default ./datasets/local).
+root: "${AVP_DATASET_ROOT}/kitti"
+
+expected_layout: |
+  kitti/
+    training/
+      image_2/000000.png ...
+      label_2/000000.txt ...
+    testing/
+      image_2/000000.png ...
+
+downloads:
+  - name: "Left colour images of object data set (12 GB)"
+    file: data_object_image_2.zip
+  - name: "Training labels of object data set (5 MB)"
+    file: data_object_label_2.zip
+
+splits:
+  train: "training/ (odd indices)"
+  val: "training/ (even indices)"
+  test: "testing/ (no public labels)"
+
+class_map:
+  Car: car
+  Van: car
+  Truck: truck
+  Pedestrian: pedestrian
+  Person_sitting: pedestrian
+  Cyclist: bicycle
+  Tram: bus
+  # 'DontCare' regions are skipped entirely rather than treated as background.
+
+notes: |
+  KITTI has no traffic-sign or traffic-light classes, so sign metrics are
+  reported as null for this dataset rather than estimated.

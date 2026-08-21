@@ -1,0 +1,92 @@
+# Autonomous Vision Platform - CPU stack.
+# Research / Simulation Only - Not for Real-World Driving.
+#
+#   docker compose up -d          # start
+#   docker compose logs -f        # follow
+#   docker compose down -v        # stop and remove volumes
+#
+# For the GPU profile, layer the override:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+
+name: autonomous-vision-platform
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    image: avp-backend:latest
+    container_name: avp-backend
+    restart: unless-stopped
+    environment:
+      AVP_ENV: production
+      AVP_LOG_LEVEL: ${AVP_LOG_LEVEL:-INFO}
+      AVP_LOG_FORMAT: json
+      AVP_INFERENCE_MODE: ${AVP_INFERENCE_MODE:-classical}
+      AVP_DEVICE: cpu
+      AVP_STRICT_MODELS: ${AVP_STRICT_MODELS:-false}
+      AVP_CONFIG_PROFILE: ${AVP_CONFIG_PROFILE:-cpu}
+      AVP_MAX_UPLOAD_MB: ${AVP_MAX_UPLOAD_MB:-200}
+      AVP_MAX_CONCURRENT_JOBS: ${AVP_MAX_CONCURRENT_JOBS:-2}
+      # The dashboard is same-origin via the nginx proxy, so only direct
+      # browser access to the backend needs an allowed origin.
+      AVP_CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "${AVP_BACKEND_PORT:-8000}:8000"
+    volumes:
+      # Uploads and weights persist across restarts; the code does not.
+      - uploads:/data/uploads
+      - models:/data/models
+      # Mount your own dataset copies read-only. No dataset ships in the image.
+      - ${AVP_DATASET_ROOT:-./datasets/local}:/data/datasets:ro
+    networks:
+      - avp
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+    # Defence in depth: the process needs no privileges and writes only to the
+    # declared volumes.
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: ${AVP_BACKEND_MEMORY:-2g}
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    image: avp-frontend:latest
+    container_name: avp-frontend
+    restart: unless-stopped
+    ports:
+      - "${AVP_FRONTEND_PORT:-5173}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - avp
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+networks:
+  avp:
+    driver: bridge
+
+volumes:
+  uploads:
+  models:

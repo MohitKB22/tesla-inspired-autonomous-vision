@@ -1,0 +1,30 @@
+# GTSRB - German Traffic Sign Recognition Benchmark
+#
+# Public domain (CC0), but still not redistributed here.
+
+name: gtsrb
+adapter: gtsrb
+license: "CC0 1.0 (public domain)"
+url: "https://benchmark.ini.rub.de/gtsrb_dataset.html"
+
+root: "${AVP_DATASET_ROOT}/gtsrb"
+
+expected_layout: |
+  gtsrb/
+    00000/00000_00000.ppm ...     # class 0 (speed limit 20)
+    00001/...                     # class 1 (speed limit 30)
+    ...
+    00042/...                     # class 42
+
+splits:
+  train: "Final_Training/Images"
+  test: "Final_Test/Images"
+
+notes: |
+  GTSRB is a CLASSIFICATION set (pre-cropped signs), not a detection set. Use it
+  to train or evaluate the optional sign classifier. For sign DETECTION in full
+  frames, use GTSDB (datasets/configs/gtsdb.yaml) or BDD100K.
+
+  The 43 class indices map to platform sign types via ml/traffic_signs/labels.py.
+  Without a trained classifier the platform reports sign_type from colour and
+  shape only, and never guesses a speed-limit value.

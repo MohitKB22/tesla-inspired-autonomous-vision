@@ -1,0 +1,39 @@
+# GPU override. Layer it on top of the base compose file:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#
+# Requirements:
+#   - NVIDIA driver on the host
+#   - NVIDIA Container Toolkit (`nvidia-ctk runtime configure`)
+#   - Model weights present in the `models` volume (`make models`)
+#
+# GPU support is entirely optional. If CUDA is unavailable at startup the
+# pipeline logs a warning and resolves the device to CPU rather than crashing -
+# check `GET /api/models` -> device_resolved to see what actually happened.
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+      args:
+        # Install the optional neural backends into the image.
+        INSTALL_ML_EXTRAS: "true"
+    environment:
+      AVP_DEVICE: cuda
+      AVP_INFERENCE_MODE: real
+      AVP_CONFIG_PROFILE: gpu
+      # Fail loudly rather than silently degrading: if you asked for a GPU run,
+      # a silent CPU fallback would invalidate any benchmark you take from it.
+      AVP_STRICT_MODELS: "true"
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    deploy:
+      resources:
+        limits:
+          memory: ${AVP_BACKEND_MEMORY:-8g}
+        reservations:
+          devices:
+            - driver: nvidia
+              count: ${AVP_GPU_COUNT:-1}
+              capabilities: [gpu]

@@ -1,0 +1,50 @@
+# BDD100K - Berkeley DeepDrive
+#
+# The most representative public set for this platform: dashcam footage with
+# vehicles, pedestrians, traffic lights AND traffic signs, across day/night and
+# varied weather.
+#
+# NOT redistributed here. Register on the BDD website and accept the license.
+
+name: bdd100k
+adapter: bdd100k
+license: "BDD100K License (research use; registration required)"
+url: "https://bdd-data.berkeley.edu/"
+
+root: "${AVP_DATASET_ROOT}/bdd100k"
+
+expected_layout: |
+  bdd100k/
+    images/100k/{train,val,test}/*.jpg
+    labels/det_20/det_train.json
+    labels/det_20/det_val.json
+    labels/lane/masks/{train,val}/*.png     # optional
+
+downloads:
+  - name: "100K Images (~5.3 GB)"
+  - name: "Detection 2020 Labels (~55 MB)"
+  - name: "Lane Marking labels (optional)"
+
+splits:
+  train: "images/100k/train (70,000 images)"
+  val: "images/100k/val (10,000 images)"
+  test: "images/100k/test (20,000 images, no public labels)"
+
+class_map:
+  car: car
+  bus: bus
+  truck: truck
+  person: pedestrian
+  rider: pedestrian
+  bike: bicycle
+  motor: motorcycle
+  traffic light: traffic_light
+  traffic sign: traffic_sign
+
+notes: |
+  Traffic-light colour is stored in the `trafficLightColor` attribute and is
+  mapped straight onto the platform's light_state field, which makes BDD100K the
+  right choice for evaluating traffic-light state recognition.
+
+  The train-split label JSON is large; prefer `val` for evaluation runs unless
+  you have the RAM to index all 70k records.

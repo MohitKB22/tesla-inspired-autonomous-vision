@@ -1,0 +1,109 @@
+# syntax=docker/dockerfile:1
+#
+# Backend image for the Autonomous Vision Platform.
+# Research / Simulation Only - Not for Real-World Driving.
+#
+# Multi-stage: dependencies are resolved into a wheel cache in the builder, then
+# only the installed packages are copied forward. The final image carries no
+# compiler toolchain, which keeps it smaller and removes a class of CVEs.
+
+# ---------------------------------------------------------------- builder ---
+FROM python:3.11-slim-bookworm AS builder
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /build
+
+# Build tooling is needed only here; it never reaches the runtime image.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy only what the dependency resolution needs, so the layer cache survives
+# source changes.
+COPY pyproject.toml README.md ./
+COPY ml/__init__.py ml/__init__.py
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+# `pip install .` needs the package tree to exist; install dependencies only.
+RUN pip install --upgrade pip setuptools wheel \
+    && pip install \
+        "numpy>=1.24,<3.0" \
+        "opencv-python-headless>=4.8,<5.0" \
+        "fastapi>=0.110,<1.0" \
+        "uvicorn[standard]>=0.27,<1.0" \
+        "pydantic>=2.5,<3.0" \
+        "pydantic-settings>=2.1,<3.0" \
+        "python-multipart>=0.0.9,<1.0" \
+        "websockets>=12.0,<16.0" \
+        "PyYAML>=6.0,<7.0"
+
+# ---------------------------------------------------------------- runtime ---
+FROM python:3.11-slim-bookworm AS runtime
+
+LABEL org.opencontainers.image.title="Autonomous Vision Platform - backend" \
+      org.opencontainers.image.description="Perception research/simulation API. NOT for real-world driving." \
+      org.opencontainers.image.licenses="MIT"
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    PYTHONPATH="/app:/app/apps/backend" \
+    AVP_HOST=0.0.0.0 \
+    AVP_PORT=8000 \
+    AVP_INFERENCE_MODE=classical \
+    AVP_DEVICE=cpu \
+    AVP_UPLOAD_DIR=/data/uploads \
+    AVP_MODEL_DIR=/data/models \
+    AVP_SAMPLE_DIR=/app/datasets/sample
+
+# libGL and libglib are required even by opencv-python-headless for some codecs;
+# curl is used by the healthcheck.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libgl1 \
+        libglib2.0-0 \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /opt/venv /opt/venv
+
+# Non-root by design: nothing here needs privileges.
+RUN groupadd --system --gid 10001 avp \
+    && useradd --system --uid 10001 --gid avp --create-home --home-dir /home/avp avp
+
+WORKDIR /app
+
+COPY --chown=avp:avp ml/ ./ml/
+COPY --chown=avp:avp inference/ ./inference/
+COPY --chown=avp:avp evaluation/ ./evaluation/
+COPY --chown=avp:avp datasets/ ./datasets/
+COPY --chown=avp:avp configs/ ./configs/
+COPY --chown=avp:avp scripts/ ./scripts/
+COPY --chown=avp:avp apps/backend/ ./apps/backend/
+COPY --chown=avp:avp pyproject.toml README.md LICENSE ./
+
+# Writable volumes for uploads and downloaded weights.
+RUN mkdir -p /data/uploads /data/models /app/datasets/sample \
+    && chown -R avp:avp /data /app/datasets
+
+USER avp
+
+# Generate the synthetic sample so the container is usable immediately, with no
+# network access and no third-party data.
+RUN python scripts/make_sample_video.py || \
+    echo "sample generation failed; the API will report it via /ready"
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD curl -fsS http://localhost:8000/health || exit 1
+
+# One worker: the job manager keeps in-process state (jobs, subscribers), so
+# multiple workers would each see only their own jobs. Scale with replicas plus
+# a shared store if you need more, and see docs/deployment.md.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", \
+     "--app-dir", "/app/apps/backend", "--workers", "1", "--no-access-log"]

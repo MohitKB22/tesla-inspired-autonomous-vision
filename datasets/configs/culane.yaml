@@ -1,0 +1,35 @@
+# CULane - lane detection benchmark
+#
+# NOT redistributed here. License is non-commercial.
+
+name: culane
+adapter: culane
+license: "CC BY-NC 4.0 (non-commercial)"
+url: "https://xingangpan.github.io/projects/CULane.html"
+
+root: "${AVP_DATASET_ROOT}/culane"
+
+expected_layout: |
+  culane/
+    driver_23_30frame/05151649_0422.MP4/00000.jpg
+    driver_23_30frame/05151649_0422.MP4/00000.lines.txt
+    list/train.txt
+    list/val.txt
+    list/test.txt
+
+annotation_format: |
+  Each .lines.txt holds one line per lane boundary:
+    x1 y1 x2 y2 x3 y3 ...
+  Points with a negative x mark "no lane pixel at this row" and are dropped.
+
+splits:
+  train: "list/train.txt (88,880 frames)"
+  val: "list/val.txt (9,675 frames)"
+  test: "list/test.txt (34,680 frames)"
+
+notes: |
+  CULane includes nine scenario categories (normal, crowded, night, no-line,
+  shadow, arrow, dazzle, curve, crossroad). The classical lane backend is
+  expected to perform acceptably on 'normal' and poorly on 'night', 'no-line'
+  and 'dazzle' - the evaluation report breaks results down so this is visible
+  rather than hidden in an average.
