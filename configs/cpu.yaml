@@ -1,0 +1,29 @@
+# CPU profile - the default for CI and clean-machine installs.
+# Tuned for a responsive demo on a laptop core without a GPU.
+# Load with: AVP_CONFIG_PROFILE=cpu
+
+inference:
+  mode: classical
+  device: cpu
+  input_width: 640
+  input_height: 384
+  frame_skip: 1            # process every 2nd frame to keep latency low
+  max_queue_size: 16
+  target_fps: 20
+  max_concurrent_jobs: 1
+
+detection:
+  conf_threshold: 0.40     # classical backends are noisier; be stricter
+  max_detections: 60
+
+depth:
+  backend: geometric       # MiDaS on CPU is too slow for interactive use
+  smoothing: 0.65
+
+tracking:
+  max_age_frames: 20
+  min_hits: 3
+
+logging:
+  level: INFO
+  format: json

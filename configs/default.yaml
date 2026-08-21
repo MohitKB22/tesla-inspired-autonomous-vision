@@ -1,0 +1,111 @@
+# Default runtime profile.
+# Every value here can be overridden by an AVP_* environment variable.
+# Precedence: environment variable > profile YAML > these defaults.
+
+app:
+  name: Autonomous Vision Platform
+  disclaimer: "Research / Simulation Only - Not for Real-World Driving"
+  env: development
+
+inference:
+  mode: classical          # real | classical | demo
+  strict_models: false
+  device: cpu              # cpu | cuda
+  input_width: 640
+  input_height: 384
+  frame_skip: 0
+  max_queue_size: 32
+  target_fps: 30
+  max_concurrent_jobs: 2
+  job_timeout_seconds: 1800
+
+detection:
+  conf_threshold: 0.35
+  iou_threshold: 0.45
+  max_detections: 100
+  class_filter: []         # empty = all supported classes
+  classes:
+    - car
+    - truck
+    - bus
+    - motorcycle
+    - bicycle
+    - pedestrian
+    - traffic_light
+    - traffic_sign
+
+lanes:
+  enabled: true
+  roi_top_ratio: 0.55      # ignore everything above this fraction of frame height
+  canny_low: 60
+  canny_high: 160
+  poly_degree: 2
+  min_points_for_fit: 12
+  min_confidence: 0.25     # below this, geometry is suppressed, ego_lane = unknown
+  smoothing: 0.5
+
+traffic_signs:
+  enabled: true
+  min_area_px: 120
+  max_area_ratio: 0.05
+  light_min_saturation: 90
+  light_min_value: 90
+  unknown_when_ambiguous: true
+
+depth:
+  enabled: true
+  backend: auto            # auto | midas | geometric | none
+  smoothing: 0.6
+  camera_focal_px: null    # null = uncalibrated -> relative estimates only
+  camera_height_m: 1.5
+  max_distance_m: 120.0
+  class_heights_m:
+    car: 1.50
+    truck: 3.20
+    bus: 3.20
+    motorcycle: 1.60
+    bicycle: 1.70
+    pedestrian: 1.70
+    traffic_light: 0.90
+    traffic_sign: 0.75
+
+tracking:
+  enabled: true
+  high_score_threshold: 0.5
+  low_score_threshold: 0.15
+  match_iou_threshold: 0.25
+  max_age_frames: 30       # frames a track survives without a detection
+  min_hits: 3              # detections before a track is confirmed
+  max_tracks: 200
+
+risk:
+  enabled: true
+  ttc_high_seconds: 1.8
+  ttc_medium_seconds: 3.5
+  min_track_age_frames: 3
+  ego_path_width_m: 2.2
+  distance_high_m: 8.0
+  distance_medium_m: 20.0
+  quality_floor: 0.35
+  class_weights:
+    pedestrian: 1.25
+    bicycle: 1.15
+    motorcycle: 1.10
+    car: 1.00
+    truck: 1.05
+    bus: 1.05
+    traffic_light: 0.0     # infrastructure never generates collision risk
+    traffic_sign: 0.0
+
+server:
+  host: 0.0.0.0
+  port: 8000
+  cors_origins:
+    - http://localhost:5173
+    - http://127.0.0.1:5173
+  max_upload_mb: 200
+  request_timeout_seconds: 120
+
+logging:
+  level: INFO
+  format: json

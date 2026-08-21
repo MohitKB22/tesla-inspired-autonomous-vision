@@ -1,0 +1,35 @@
+# GPU profile - optional. Requires `pip install -e ".[ml]"`, NVIDIA drivers,
+# and downloaded weights (`make models`).
+# Load with: AVP_CONFIG_PROFILE=gpu
+#
+# If CUDA is unavailable at startup the pipeline logs a warning and resolves the
+# device to CPU rather than crashing. Check GET /api/models -> device_resolved.
+
+inference:
+  mode: real
+  strict_models: true      # fail loudly rather than silently degrading
+  device: cuda
+  input_width: 1280
+  input_height: 736
+  frame_skip: 0
+  max_queue_size: 64
+  target_fps: 30
+  max_concurrent_jobs: 4
+
+detection:
+  conf_threshold: 0.30
+  iou_threshold: 0.45
+  max_detections: 150
+
+depth:
+  backend: midas
+  smoothing: 0.5
+
+tracking:
+  max_age_frames: 45
+  min_hits: 2
+  max_tracks: 400
+
+logging:
+  level: INFO
+  format: json
